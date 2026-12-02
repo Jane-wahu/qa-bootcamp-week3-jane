@@ -90,3 +90,70 @@ jane: True
 dorothy: False
 sam: False
 ```
+
+
+## Day 13 – Pytest, API and Database Testing
+
+### What I completed
+
+- Practised pytest assertions and parameterized testing.
+- Converted the Python profile validator into automated tests.
+- Used Python requests to send API requests.
+- Created automated product and cart API tests.
+- Created reusable fixtures for cart setup and teardown.
+- Created a read-only SQLite database fixture.
+- Automated two SQL data quality rules from Day 12.
+- Ran the full test suite and classified the failures.
+
+### Files added
+
+| File | Purpose |
+|---|---|
+| python_basics/requests_basics.py | Practising Python HTTP requests |
+| tests/test_pytest_basics.py | Basic pytest assertions and parameterization |
+| tests/test_profile_validator.py | Testing notification settings |
+| tests/test_api.py | Product API tests |
+| tests/conftest.py | Reusable cart and database fixtures |
+| tests/test_cart.py | Positive and negative cart API tests |
+| tests/test_shop_data.py | Automated database quality checks |
+
+### How to run the tests
+
+Activate the virtual environment:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Run the full test suite:
+
+```powershell
+pytest -v --tb=short
+```
+
+### Test results
+
+- Total tests: 17
+- Passed: 14
+- Failed: 3
+- Execution time: 8.83 seconds
+
+### Known failures
+
+| Test | Expected | Actual |
+|---|---|---|
+| Missing quantity | HTTP 422 | HTTP 404 |
+| Valid order customers | 0 violations | 3 violations |
+| Duplicate customer emails | 0 violations | 2 duplicate email groups |
+
+The two database failures match the issues identified manually on Day 12.
+
+The missing quantity test returns 404 even though the cart exists before the request. This needs further investigation.
+
+I kept the original assertions and did not modify the database.
+
+### What I learned
+
+I learned how to automate Python, API and database tests using pytest. I also learned how fixtures help prepare test data and clean up after tests.
+
+A failing test does not always mean the test is wrong. It can help identify problems in the application or database.
