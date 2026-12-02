@@ -157,3 +157,41 @@ I kept the original assertions and did not modify the database.
 I learned how to automate Python, API and database tests using pytest. I also learned how fixtures help prepare test data and clean up after tests.
 
 A failing test does not always mean the test is wrong. It can help identify problems in the application or database.
+
+
+## Day 14 – AI Testing and Evaluation
+
+### Running regression tests
+
+Run the standard regression suite, including agent tests:
+
+```bash
+pytest
+```
+
+### Running experimental AI evaluations
+
+Run the chatbot rule-based, similarity and consistency evaluations separately:
+
+```bash
+pytest experiments/ -v -s --tb=short
+```
+
+### Running agent tests only
+
+```bash
+pytest tests/test_agent.py -v -s --tb=short
+```
+
+### Known findings
+
+- Rule-based evaluation: 12 passed, 8 failed.
+- Similarity evaluation: 14 passed, 6 failed.
+- Consistency evaluation: none of the five recorded runs met the 80% threshold.
+- Agent evaluation: 1 passed, 3 failed.
+
+The agent tests identified a refund argument type mismatch, an unauthorised refund and an unintended order cancellation.
+
+The failing assertions have been retained to document the observed behaviour. The refund argument type requirement needs further confirmation.
+
+Experimental AI evaluations are excluded from the default regression suite through the pytest.ini configuration.

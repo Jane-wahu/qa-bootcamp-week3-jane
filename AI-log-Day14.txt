@@ -1,0 +1,50 @@
+AI INTERACTION LOG – DAY 14
+
+Exercise: LLM-as-a-Judge Evaluation
+
+Tool used: ChatGPT
+
+Run 1: Normal ChatGPT conversation
+Run 2: Temporary Chat
+
+PROMPT USED
+
+I asked ChatGPT to act as a QA evaluator reviewing customer support chatbot answers against a returns policy.
+
+The prompt included:
+- Five returns policy statements.
+- Five evaluation criteria: accuracy, completeness, relevance, groundedness and clarity.
+- Decision criteria for Good and Bad answers.
+- Eight chatbot answers: q1b, q1c, q1d, q2c, q3b, q3d, q4d and q5b.
+- Instructions to provide a label and short reason for each answer.
+
+WHY I USED THIS PROMPT
+
+I wanted to check whether an AI judge could understand the meaning of chatbot answers and identify incorrect information, missing conditions and unsupported promises.
+
+I used the same prompt in both conversations without providing my manual labels or automated test results.
+
+RESULTS
+
+Rule-based agreement: 3/8 (37.5%)
+Similarity agreement: 5/8 (62.5%)
+AI Judge Run 1 agreement: 8/8 (100%)
+AI Judge Run 2 agreement: 8/8 (100%)
+
+WHAT THE AI GOT WRONG OR WHAT I CHANGED
+
+Neither AI judge disagreed with my manual labels on the eight selected answers. I did not change their labels or ask them to revise their responses.
+
+However, the sample size was small, and both judges used ChatGPT. Their agreement does not guarantee that future evaluations will always be correct.
+
+HOW I VERIFIED THE OUTPUT
+
+I compared both AI judges' labels against the returns policy, my manual labels and the results from my automated evaluation checks.
+
+AI ASSISTANCE
+
+I also used ChatGPT to help prepare the evaluation rubric, write Python evaluation tests, resolve an indentation error and organise the results. I ran the tests locally and reviewed the actual terminal outputs.
+
+KEY LEARNING
+
+LLM judges can recognise meaning and context better than simple keyword and text similarity checks in this experiment. However, human review remains important when evaluating AI-generated answers.
