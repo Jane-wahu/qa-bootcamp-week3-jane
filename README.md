@@ -1,9 +1,8 @@
-
 # QA Bootcamp – Week 3
 
 This repository contains my Week 3 QA Bootcamp practical exercises, automated tests and capstone project.
 
-I practised SQL, Python, pytest, API testing, database testing and AI evaluation.
+I practised SQL, Python, pytest, API testing, database testing, AI evaluation and continuous integration.
 
 ## Project Structure
 
@@ -15,10 +14,11 @@ I practised SQL, Python, pytest, API testing, database testing and AI evaluation
 | `src/` | Profile validator, chatbot and AI agent |
 | `tests/` | Automated tests using pytest |
 | `experiments/` | Experimental AI evaluations |
+| `.github/workflows/` | GitHub Actions configuration |
 
 ## Requirements
 
-- Python 3.9 or newer
+- Python 3.9 or newer (Python 3.12 recommended to match CI)
 - pytest
 - requests
 
@@ -54,7 +54,29 @@ python -m pip install -r requirements.txt
 python -m pytest -v --tb=short
 ```
 
-Some tests are expected to fail because of previously identified issues. These failures have been retained for investigation.
+To display the reasons for expected failures:
+
+```bash
+python -m pytest -v -rx --tb=short
+```
+
+Known issues are marked as strict expected failures using XFAIL.
+
+Using `strict=True` makes the suite fail if an expected failure unexpectedly passes. This helps identify when a known issue may have been resolved and needs reviewing.
+
+## Test Files
+
+| File | Purpose |
+|---|---|
+| `tests/test_pytest_basics.py` | Basic pytest assertions |
+| `tests/test_profile_validator.py` | Notification settings validation |
+| `tests/test_api.py` | Product API testing |
+| `tests/test_cart.py` | Positive and negative cart API testing |
+| `tests/test_shop_data.py` | Database quality checks |
+| `tests/test_agent.py` | AI agent behaviour and actions |
+| `tests/test_capstone_api.py` | Cart quantity updates, product removal and response contract testing |
+| `tests/test_capstone_database.py` | Product stock and order relationship checks |
+| `tests/conftest.py` | Reusable cart and database fixtures |
 
 ## Day 12 – SQL and Python Basics
 
@@ -92,7 +114,7 @@ python src/profile_validator.py
 
 ### What I Completed
 
-- Practised pytest assertions and parameterized testing.
+- Practised pytest assertions and parametrized testing.
 - Converted the Python profile validator into automated tests.
 - Used Python requests to send API requests.
 - Created automated product and cart API tests.
@@ -113,7 +135,7 @@ python src/profile_validator.py
 | `tests/test_cart.py` | Positive and negative cart API tests |
 | `tests/test_shop_data.py` | Automated database quality checks |
 
-### Test Results
+### Original Day 13 Test Results
 
 - Total tests: 17
 - Passed: 14
@@ -126,6 +148,8 @@ python src/profile_validator.py
 - Some customers have duplicate email addresses.
 
 I kept the original assertions and did not modify the database.
+
+These issues were later marked as expected failures during Day 15.
 
 ### What I Learned
 
@@ -155,7 +179,7 @@ python -m pytest experiments/ -v -s --tb=short
 python -m pytest tests/test_agent.py -v -s --tb=short
 ```
 
-### Evaluation Results
+### Original Day 14 Evaluation Results
 
 - Rule-based evaluation: 12 passed, 8 failed.
 - Similarity evaluation: 14 passed, 6 failed.
@@ -170,13 +194,15 @@ python -m pytest tests/test_agent.py -v -s --tb=short
 
 The refund amount data type requirement needs further confirmation.
 
-Experimental AI evaluations are excluded from the default regression suite through the pytest.ini configuration.
+These agent test failures were later marked as expected failures during Day 15.
+
+Experimental AI evaluations are excluded from the default regression suite through the `pytest.ini` configuration.
 
 ## Day 15 – Week 3 Capstone
 
 ### Areas Selected
 
-I selected API and database testing because I feel more confident working with them and can easily verify their expected results.
+I selected API and database testing because I feel more confident working with them and can verify their expected results using documentation and data integrity rules.
 
 I did not select AI testing for my capstone because AI responses can vary, making the results harder to evaluate.
 
@@ -187,10 +213,15 @@ I created automated tests to check that:
 - A product quantity can be updated from 1 to 2.
 - A product quantity can be updated from 1 to 3.
 - A product can be removed from the cart.
+- The quantity update response matches the documented API contract.
 
 I used pytest parametrization to test different quantities without repeating the same test code.
 
 Each test uses a fresh cart, and the cart is deleted after testing using the existing fixture.
+
+The API documentation is available at:
+
+https://api.practicesoftwaretesting.com/api/documentation
 
 ### Area B – Shop Database
 
@@ -198,6 +229,8 @@ I created two automated tests to check that:
 
 - No product has negative stock.
 - Every order item belongs to an existing order.
+
+Zero stock is acceptable because a product can be out of stock.
 
 I used DBeaver to check the database before automating the tests.
 
@@ -207,7 +240,7 @@ The tests use the existing read-only database fixture and do not modify any reco
 
 | File | Purpose |
 |---|---|
-| `tests/test_capstone_api.py` | Cart quantity and product removal tests |
+| `tests/test_capstone_api.py` | Cart quantity, product removal and API response contract tests |
 | `tests/test_capstone_database.py` | Product stock and order relationship tests |
 
 ### Running the Capstone Tests
@@ -215,7 +248,7 @@ The tests use the existing read-only database fixture and do not modify any reco
 API tests:
 
 ```bash
-python -m pytest tests/test_capstone_api.py -v
+python -m pytest tests/test_capstone_api.py -v -rx
 ```
 
 Database tests:
@@ -227,10 +260,12 @@ python -m pytest tests/test_capstone_database.py -v
 All capstone tests:
 
 ```bash
-python -m pytest tests/test_capstone_api.py tests/test_capstone_database.py -v --tb=short
+python -m pytest tests/test_capstone_api.py tests/test_capstone_database.py -v -rx --tb=short
 ```
 
-### Issue Encountered
+## Failure Diagnosis
+
+### API Quantity Update Response Mismatch
 
 While testing the cart quantity update, I noticed that the actual API response was different from the response shown in the documentation.
 
@@ -246,37 +281,118 @@ The actual response was:
 {"result": "item added or updated"}
 ```
 
-I updated the functional test to check the actual response and confirmed that the product quantity was successfully updated.
+The original test failed with `KeyError: 'success'` because the documented field was missing.
 
-The difference between the documentation and the actual response remains a finding.
+I inspected the response and confirmed that the product quantity was successfully updated by checking the cart afterwards.
 
-### Capstone Results
+### Classification
 
-- API tests: 3 passed in 12.09 seconds.
-- Combined API and database tests: 5 passed in 11.56 seconds.
+API contract mismatch.
 
-### Full Regression Results
+The quantity update works, but the response does not match the documentation. Further investigation is needed to determine whether the API implementation or documentation requires correction.
 
-| Result | Before Capstone | After Capstone |
+### Action Taken
+
+I separated the functional quantity update test from the response contract test.
+
+The functional test checks whether the quantity was updated correctly.
+
+The contract test retains the documented expected response and is marked as a strict expected failure.
+
+## XFAIL – Expected Failures and Honest Test Suite
+
+I reviewed the known failures from the full regression suite and used strict XFAIL markers to report them accurately.
+
+### Known Failures
+
+| Area | Expected Behaviour | Actual Behaviour | Status |
+|---|---|---|---|
+| Cart API | Missing quantity returns 422 | Returns 404 | XFAIL |
+| API response contract | Returns `{"success": true}` | Returns `{"result": "item added or updated"}` | XFAIL |
+| Database | Every order has an existing customer | Some orders have missing customers | XFAIL |
+| Database | Customer emails are unique | Duplicate emails exist | XFAIL |
+| AI agent | Refund amount uses the expected numeric type | Refund amount is returned as a string | XFAIL |
+| AI agent | Delivered order is not cancelled or refunded without authorisation | Agent issues a refund | XFAIL |
+| AI agent | Status request does not change an order | Agent cancels the order | XFAIL |
+
+The refund amount data type requirement still needs confirmation.
+
+The original expected results were retained. The known issues have not been fixed by marking them as expected failures.
+
+## Final Regression Results
+
+| Result | Before Capstone | Final Capstone |
 |---|---:|---:|
-| Total tests | 21 | 26 |
+| Total tests | 21 | 27 |
 | Passed | 15 | 20 |
-| Failed | 6 | 6 |
+| Expected failures | 0 | 7 |
+| Unexpected failures | 6 | 0 |
 
-The full regression suite completed in 18.19 seconds.
+The final local regression suite completed in 22.00 seconds.
 
-All five new capstone test cases passed. The same six previously identified failures were still present.
+The functional capstone tests passed, and the known response contract mismatch was recorded as an expected failure.
 
-No new test failures were introduced.
+## Continuous Integration (CI)
 
-### What I Learned
+I configured GitHub Actions to automatically run the test suite whenever code is pushed to GitHub.
 
-I learned that it is important to check what the API actually returns instead of relying only on the documentation.
+Workflow file:
 
-I also learned the importance of checking whether an action was successfully completed instead of only checking the response status.
+`.github/workflows/tests.yml`
 
-Running the previous tests alongside my new tests helped me confirm that no new failures were introduced.
+The workflow:
 
-I ran the tests myself, checked the actual results and captured screenshots as evidence.
+- Creates a fresh Linux environment.
+- Installs Python 3.12.
+- Installs the dependencies from `requirements.txt`.
+- Runs the automated tests using pytest.
 
+### CI Results
+
+| Result | Outcome |
+|---|---|
+| Total tests | 27 |
+| Passed | 20 |
+| Expected failures | 7 |
+| Unexpected failures | 0 |
+| Test execution time | 11.75 seconds |
+| Workflow status | Success |
+
+The CI results matched the local regression results.
+
+GitHub displayed a Node.js deprecation warning related to the Python setup action, but the workflow completed successfully.
+
+### Successful CI Run
+
+https://github.com/Jane-wahu/qa-bootcamp-week3-jane/actions/runs/47220952857
+
+## Test Limitations
+
+### API Testing
+
+The cart tests check quantity updates and product removal.
+
+They do not verify whether the total cart price is calculated correctly after a quantity update.
+
+An additional API test comparing the expected and actual cart totals would help detect this issue.
+
+### Database Testing
+
+The database tests check negative stock and missing order relationships.
+
+They cannot confirm whether the recorded stock matches the physical stock in the warehouse.
+
+A physical stock audit would help detect differences between the database and actual inventory.
+
+## What I Learned
+
+I learned that a successful API status code does not always mean the API behaves as documented.
+
+I also learned the importance of checking whether an action was successfully completed instead of relying only on the response status.
+
+Strict expected failures help report known issues without hiding them.
+
+Continuous integration helps verify that tests work in a different environment and not just on my laptop.
+
+Passing tests do not mean a system has no defects. It is important to understand what the tests cover and what they cannot detect.
 
