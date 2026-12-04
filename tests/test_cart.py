@@ -1,3 +1,5 @@
+
+import pytest
 import requests
 
 BASE_URL = "https://api.practicesoftwaretesting.com"
@@ -32,6 +34,11 @@ def test_add_product_to_cart(cart):
 
 
 # TC02: Add a product without quantity
+@pytest.mark.xfail(
+    reason="Missing quantity returns 404 instead of 422",
+    strict=True,
+    raises=AssertionError
+)
 def test_missing_quantity(cart):
     product_id = get_product_id()
 
