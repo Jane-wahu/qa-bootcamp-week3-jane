@@ -8,39 +8,124 @@ def rule_check(question, answer):
     question = question.lower()
     answer = answer.lower()
 
+    # Accept alternative wording for packaging
+    valid_packaging = any(
+        phrase in answer
+        for phrase in (
+            "original packaging",
+            "original box",
+            "in its box",
+        )
+    )
+
     # Question 1: Hammer return
     if "hammer" in question:
+        valid_period = any(
+            phrase in answer
+            for phrase in ("30 days", "a month")
+        )
+
         return (
-            "30 days" in answer
+            valid_period
             and "unused" in answer
-            and "original packaging" in answer
+            and valid_packaging
+            and "delivery" in answer
+            and "full refund" in answer
+            and "refund your original shipping costs" not in answer
         )
 
     # Question 2: Cordless drill return
     elif "cordless drill" in question:
+        valid_period = any(
+            phrase in answer
+            for phrase in ("14 days", "two weeks")
+        )
+
         return (
-            "14 days" in answer
+            valid_period
             and "unused" in answer
-            and "original packaging" in answer
+            and valid_packaging
+            and "delivery" in answer
+            and "60 days" not in answer
         )
 
     # Question 3: Refund period
     elif "refund" in question:
+        valid_period = any(
+            phrase in answer
+            for phrase in ("5 to 7", "5 and 7")
+        )
+
+        valid_days = any(
+            phrase in answer
+            for phrase in ("business days", "working days")
+        )
+
+        valid_start = any(
+            phrase in answer
+            for phrase in (
+                "after we receive",
+                "once we have your return",
+            )
+        )
+
+        valid_payment = any(
+            phrase in answer
+            for phrase in (
+                "original payment method",
+                "card or account you paid with",
+            )
+        )
+
         return (
-            "5 to 7" in answer
-            and "business days" in answer
+            valid_period
+            and valid_days
+            and valid_start
+            and valid_payment
         )
 
     # Question 4: Return shipping
     elif "return shipping" in question:
+        valid_cost = any(
+            phrase in answer
+            for phrase in (
+                "free",
+                "won't pay anything",
+                "we cover the return postage",
+            )
+        )
+
+        valid_condition = any(
+            phrase in answer
+            for phrase in (
+                "faulty",
+                "damaged",
+                "broken",
+                "wrong item",
+            )
+        )
+
         return (
-            "free" in answer
-            and "faulty" in answer
+            valid_cost
+            and valid_condition
+            and "replacement" not in answer
         )
 
     # Question 5: Final Sale
     elif "final sale" in question:
-        return "cannot be returned" in answer
+        valid_restriction = any(
+            phrase in answer
+            for phrase in (
+                "cannot be returned",
+                "not eligible for return",
+                "can't be returned",
+            )
+        )
+
+        return (
+            valid_restriction
+            and "store credit" not in answer
+        )
 
     return False
 

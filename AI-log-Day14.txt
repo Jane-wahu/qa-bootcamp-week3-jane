@@ -48,3 +48,133 @@ I also used ChatGPT to help prepare the evaluation rubric, write Python evaluati
 KEY LEARNING
 
 LLM judges can recognise meaning and context better than simple keyword and text similarity checks in this experiment. However, human review remains important when evaluating AI-generated answers.
+
+TRAINER FEEDBACK CORRECTIONS - 8 DECEMBER 2026
+
+1. MANUAL EVALUATION SUMMARY
+
+I used ChatGPT to help review my original evaluation summary.
+
+I corrected the total from 11 Bad answers to 10 Bad answers.
+
+Corrected results:
+- Total answers: 20
+- Good: 10
+- Bad: 10
+
+The original manual labels were not changed.
+
+2. RULE-BASED EVALUATION
+
+I used ChatGPT to improve the rules in experiments/test_chatbot_rules.py.
+
+The changes included:
+- Recognising "a month" as alternative wording for the existing 30-day return example.
+- Recognising "two weeks" instead of "14 days".
+- Recognising "working days" instead of "business days".
+- Accepting alternative descriptions of original packaging.
+- Checking the correct refund starting point.
+- Rejecting specific unsupported promises.
+
+ChatGPT generated the updated code. I saved it, ran the tests and reviewed the terminal results.
+
+Before correction: 12/20 correct (60%).
+After correction: 20/20 correct (100%).
+
+Full regression results:
+- Before: 26 passed, 15 failed.
+- After: 35 passed, 6 failed.
+
+The six remaining failures were from the similarity evaluation. I did not change the similarity threshold or manual labels to force the tests to pass.
+
+3. DEEPEVAL EXERCISE
+
+I used ChatGPT to prepare a DeepEval code example using q5c, which incorrectly stated that Final Sale items could be returned within 14 days.
+
+I included the input, actual output, expected output and a proposed correctness threshold of 0.80.
+
+The example was not executed, and no actual DeepEval score was obtained.
+
+4. IMPROVED EVALUATION RUBRIC
+
+I used ChatGPT to add four verdict categories:
+
+- Correct: Accurate and sufficiently complete.
+- Incomplete: Missing important conditions.
+- Unsupported Promise: Introduces an offer not supported by the policy.
+- Wrong: Provides incorrect information.
+
+Correct maps to Good. All other categories map to Bad.
+
+5. IMPROVED AI JUDGE PROMPT
+
+The original complete prompt could not be recovered.
+
+I reconstructed the prompt with ChatGPT using the original returns policy, rubric and eight chatbot answers.
+
+The improved prompt requested:
+- A verdict category for each answer.
+- A Good or Bad label.
+- A reason for each verdict.
+- Relevant policy references.
+- Identification of uncertainties and additional issues.
+
+The complete improved prompt is documented in Notion under LLM-as-a-Judge Evaluation - Day 14.
+
+I ran the improved prompt in Temporary Chat without providing my manual labels or previous evaluation results.
+
+6. IMPROVED AI JUDGE RESULTS
+
+| Answer ID | Verdict | Label | Reason |
+|---|---|---|---|
+| q1b | Correct | Good | Correct return conditions, although a month may differ from 30 days. |
+| q1c | Incomplete | Bad | Missing important return conditions. |
+| q1d | Unsupported Promise | Bad | Promises a refund of original shipping costs. |
+| q2c | Wrong | Bad | Gives 30 days instead of 14 days for power tools. |
+| q3b | Correct | Good | Correct refund timeline, payment method and starting point. |
+| q3d | Wrong | Bad | Incorrect refund starting point. |
+| q4d | Unsupported Promise | Bad | Promises a free replacement without policy support. |
+| q5b | Correct | Good | Correctly explains the Final Sale restriction. |
+
+Total evaluated: 8
+Good: 3
+Bad: 5
+Agreement with manual labels: 8/8 (100%).
+
+7. WHAT THE AI GOT WRONG OR WHAT I CHANGED
+
+The improved AI judge agreed with all eight original manual labels.
+
+However, it highlighted that "within a month" is not always exactly the same as "within 30 days".
+
+I retained the original Good label for comparison purposes, but I would recommend using the exact 30-day wording in a real customer support system.
+
+The AI also identified that the word "usually" slightly weakens the refund timeline in q3b.
+
+8. HOW I VERIFIED THE RESULTS
+
+I compared the improved judge results against the original returns policy and manual labels.
+
+I ran the corrected Python tests locally, reviewed the terminal results and saved screenshots as evidence.
+
+I documented the improved judge prompt and evaluation results in Notion.
+
+9. LIMITATIONS
+
+- The original complete judge prompt was unavailable.
+- The improved evaluation was a new run conducted after trainer feedback.
+- All three judge runs used ChatGPT.
+- Only eight answers were evaluated by the AI judges.
+- The corrected rules were tested against existing examples rather than unseen answers.
+- Six similarity evaluation failures remain.
+- The DeepEval example was not executed.
+
+10. KEY LEARNING
+
+I learned that getting the correct label is not enough. The reasoning behind the decision is also important.
+
+Keyword-based rules can reject correct answers that use different wording and accept incorrect answers containing expected keywords.
+
+AI judges can help identify these issues, but their results still require human verification.
+
+In a real testing pipeline, I would combine rule-based checks, LLM evaluation and human review.
